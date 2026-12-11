@@ -5,7 +5,11 @@ import type {
   WhyNotFlagged, PromptInjectionDemo, ResponseAction,
 } from './types';
 
-const BASE = '/api';
+const API_HOST = (import.meta.env.VITE_API_URL ?? '')
+  .trim()
+  .replace(/\/+$/, '')
+  .replace(/\/api$/, '');
+const BASE = `${API_HOST}/api`;
 
 async function fetchJSON<T>(url: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${url}`, {
@@ -163,6 +167,10 @@ export async function uploadLogs(file: File): Promise<{ message: string; data_so
 
 // ---- WebSocket ----
 export function createWebSocket(): WebSocket {
+  if (API_HOST) {
+    const wsHost = API_HOST.replace(/^http(s?):/, 'ws$1:');
+    return new WebSocket(`${wsHost}/api/ws`);
+  }
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
   return new WebSocket(`${protocol}//${window.location.host}/api/ws`);
 }
